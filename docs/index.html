@@ -11,8 +11,13 @@
     <link rel="manifest" href="/assets/site-BgPKMWzq.webmanifest">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- トップの夜空が出るまで、白い画面を見せない -->
-    <script>if (location.pathname === '/') document.documentElement.style.background = '#020306'</script>
+    <!-- トップだけは、夜空が出るまで白い画面を見せず、横向きのときも画面の端まで使う -->
+    <script>
+        if (location.pathname === '/') {
+            document.documentElement.style.background = '#020306'
+            document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover'
+        }
+    </script>
     <!-- title -->
     <title>⏳</title>
     <!-- description -->
@@ -33,8 +38,8 @@
     <link rel="manifest" href="/assets/manifest-DOow34Wf.json" />
   <script type="module" crossorigin src="/assets/vendor-C6xxHSiV.js"></script>
   <script type="module" crossorigin src="/assets/mui-TH4V8jg9.js"></script>
-  <script type="module" crossorigin src="/assets/main-DF4pOgPa.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/main-BGy5qc3H.css">
+  <script type="module" crossorigin src="/assets/main-BBu7KIB3.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main--GPK5wl5.css">
 </head>
 
 <body>
