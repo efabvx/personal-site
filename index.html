@@ -11,17 +11,22 @@
     <link rel="manifest" href="public/favicon/site.webmanifest">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- トップの夜空が出るまで、白い画面を見せない -->
+    <script>if (location.pathname === '/') document.documentElement.style.background = '#020306'</script>
     <!-- title -->
     <title>⏳</title>
     <!-- description -->
-    <meta name=”description“ content="@efabvxの名刺みたいなもんです" />
+    <meta name="description" content="@efabvxの名刺みたいなもんです" />
+    <!-- 天の川: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/ -->
     <!-- OGP -->
     <meta property="og:url" content="https://efabvx.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="@efabvx" />
     <meta property="og:description" content="名刺みたいなもんです" />
     <meta property="og:site_name" content="efabvx" />
-    <meta property="og:image" content="https://efabvx.com/ogp.png" />
+    <meta property="og:image" content="https://efabvx.com/ogp.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@efabvx" />
     <!-- PWA -->

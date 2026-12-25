@@ -42,9 +42,9 @@ export const SNS = {
     DESCRIPTION: '@gangimaly',
   },
   GITHUB: {
-    URL: 'https://github.com/hhh67',
+    URL: 'https://github.com/efabvx',
     ICON_SRC: GithubIcon,
-    DESCRIPTION: '@hhh67',
+    DESCRIPTION: '@efabvx',
   },
   X: {
     URL: 'https://x.com/efabvx',
