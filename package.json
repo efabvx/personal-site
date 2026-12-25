@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --mode development",
-    "build": "tsc && vite build && for page in qiita-reader qiita-reader/policy; do mkdir -p docs/$page && cp docs/index.html docs/$page/index.html; done",
+    "build": "tsc && vite build && mkdir -p docs/qiita-reader/policy && cp docs/index.html docs/qiita-reader/policy/index.html",
     "lint": "eslint ./src",
     "preview": "vite preview",
     "format": "prettier --write ./src",
