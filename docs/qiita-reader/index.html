@@ -1,38 +1,1054 @@
 <!doctype html>
 <html lang="ja">
-
 <head>
-    <meta charset="UTF-8" />
-    <!-- favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32-CZ0iixVs.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16-DmBJDeUY.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/assets/appletouchicon-CxbOYpNv.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QiitaReader｜Qiita のトレンドと技術記事を読む iPhone アプリ</title>
+<meta name="description" content="Qiita のトレンドと技術記事を読む iPhone アプリです。3.0 で作り直しました。">
+<link rel="canonical" href="https://efabvx.com/qiita-reader/">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6470926641">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://efabvx.com/qiita-reader/">
+<meta property="og:title" content="QiitaReader｜Qiita のトレンドと技術記事を読む iPhone アプリ">
+<meta property="og:description" content="Qiita のトレンドと技術記事を読む iPhone アプリです。3.0 で作り直しました。">
+<meta property="og:image" content="https://efabvx.com/qiita-reader/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@efabvx">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>/* 紹介ページ。アプリの記事のページ（article.css）と同じ余白・角・見出しの形にする。 */
 
-    <link rel="manifest" href="/assets/site-BwHFeIBa.webmanifest">
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #000);
+  --card: light-dark(#f2f2f7, #1c1c1e);
+  --ink: light-dark(#000, #fff);
+  --accent: light-dark(#3a7a00, #9ce300);
+  /* 白い文字をのせる塗り。差し色より濃くして 4.5:1 を守る。 */
+  --fill: light-dark(#3a7a00, #3f8000);
+  --quiet: color-mix(in srgb, var(--ink) 70%, var(--background));
+  --divider: color-mix(in srgb, var(--ink) 16%, var(--background));
+  --margin: 16px;
+  --radius: 14px;
+  --sans:
+    -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI',
+    system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Hiragino Sans', monospace;
+  scroll-padding-top: 72px;
+}
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- title -->
-    <title>⏳</title>
-    <!-- description -->
-    <meta name=”description“ content="@efabvxの名刺みたいなもんです" />
-    <!-- OGP -->
-    <meta property="og:url" content="https://efabvx.com/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="@efabvx" />
-    <meta property="og:description" content="名刺みたいなもんです" />
-    <meta property="og:site_name" content="efabvx" />
-    <meta property="og:image" content="https://efabvx.com/ogp.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@efabvx" />
-    <!-- PWA -->
-    <link rel="manifest" href="/assets/manifest-DOow34Wf.json" />
-  <script type="module" crossorigin src="/assets/vendor-C8nmC0w9.js"></script>
-  <script type="module" crossorigin src="/assets/mui-DdvxysUj.js"></script>
-  <script type="module" crossorigin src="/assets/main-ZUQ3eZYm.js"></script>
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font: 17px/1.75 var(--sans);
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-autospace: no-autospace;
+  -webkit-text-size-adjust: 100%;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+/* 語の途中で折り返さない。切れ目は page.mjs が入れる。 */
+.u {
+  display: inline-block;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* 上のバー */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) max(var(--margin), env(safe-area-inset-right)) 8px
+    max(var(--margin), env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 30px;
+  height: 30px;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--divider);
+}
+
+.toggle svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--fill);
+  color: #fff;
+}
+
+/* 本文 */
+
+main {
+  padding: 0 max(var(--margin), env(safe-area-inset-right)) 120px max(var(--margin), env(safe-area-inset-left));
+}
+.reading {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.reading > :is(h2, p, .questions, footer, .movie) {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+h1,
+h2,
+h3,
+.button,
+.tags {
+  font-feature-settings: 'palt';
+}
+
+h1 {
+  font-size: clamp(2.1rem, 9.4vw, 4rem);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+h1 > span {
+  display: block;
+}
+
+h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 5.2rem;
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  line-height: 1.4;
+}
+
+h2::before {
+  content: '##' / '';
+  color: var(--accent);
+  font: 700 0.72em var(--mono);
+}
+
+h3 {
+  font-size: 1.24rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.reading p {
+  margin-top: 0.6rem;
+  text-wrap: pretty;
+}
+.reading > p {
+  margin-top: 0.9rem;
+}
+
+.intro {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 3.2rem 0 0;
+}
+.intro > p {
+  margin-top: 1.1rem;
+}
+
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.get small {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 25px;
+  background: var(--fill);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+.tags li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--quiet);
+}
+.tags svg {
+  width: 15px;
+  color: var(--accent);
+}
+
+/* よくある質問 */
+
+.questions {
+  margin-top: 1rem;
+  border-top: 1px solid var(--divider);
+}
+.questions details {
+  border-bottom: 1px solid var(--divider);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 0;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions summary::after {
+  content: '' / '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid var(--quiet);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 0.2s;
+}
+.questions details[open] summary::after {
+  rotate: 225deg;
+}
+.questions p {
+  margin: 0 0 1.1rem;
+}
+
+footer {
+  margin-top: 5rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--divider);
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+/* Markdown の表示。アプリの Markdown モードと同じ、エディタの形にする。 */
+
+:root[data-view='source'] .reading {
+  display: none;
+}
+.source {
+  max-width: 60rem;
+  margin: 0 auto;
+  font-family: var(--mono);
+}
+.source .tab {
+  display: flex;
+  margin: 0 calc(-1 * var(--margin));
+  background: var(--card);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.source .tab span {
+  display: flex;
+  gap: 0.6em;
+  padding: 10px 16px 9px;
+  border-top: 2px solid var(--accent);
+  background: var(--background);
+}
+.source .tab b {
+  color: var(--accent);
+}
+.lines {
+  counter-reset: line;
+  padding: 12px 0 28px;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+.lines > div {
+  position: relative;
+  min-height: 1.75em;
+  padding-left: 5ch;
+  counter-increment: line;
+}
+.lines > div::before {
+  content: counter(line) / '';
+  position: absolute;
+  left: 0;
+  width: 3.4ch;
+  color: var(--quiet);
+  text-align: end;
+}
+.lines :is(i, b, u, s) {
+  font-style: normal;
+  font-weight: 400;
+  text-decoration: none;
+}
+.lines i {
+  color: var(--quiet);
+}
+.lines b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.lines u {
+  color: light-dark(#0b5cad, #7cc0ff);
+}
+.lines s {
+  color: light-dark(#8a4b00, #ffb866);
+  overflow-wrap: anywhere;
+}
+/* 紹介ページの部品。端末・機能の並び・テーマ・アイコン・下のバー。 */
+
+/* 端末。実物の形に近い、黒い枠だけを描く。 */
+
+.device {
+  overflow: hidden;
+  padding: 2.1%;
+  border-radius: 15.6% / 7.4%;
+  background: #000;
+  box-shadow:
+    0 0 0 1.5px #73777d,
+    0 18px 40px rgb(0 0 0 / 0.2);
+}
+
+.device :is(img, video) {
+  width: 100%;
+  height: auto;
+  border-radius: 13.4% / 6.2%;
+  background: #111;
+}
+
+/* 草の上に、3 台を並べる。読んだ日に草が生える、アプリの記録の形。 */
+
+.stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 3.4rem calc(-1 * var(--margin)) 0;
+  padding: 40px 0 28px;
+  overflow: hidden;
+}
+
+.grass {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(auto-fill, 26px);
+  grid-auto-flow: column;
+  grid-auto-columns: 26px;
+  gap: 7px;
+  justify-content: center;
+}
+.grass i {
+  border-radius: 6px;
+  background: var(--accent);
+  opacity: var(--level);
+}
+
+/* 左の端末は `order` で先に描かれるので、草より上に置くことをはっきり書く。 */
+.stage .device {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: min(56vw, 270px);
+}
+.stage .device:nth-child(2) {
+  order: -1;
+  margin-right: -12vw;
+  transform: translateY(26px) rotate(-6deg) scale(0.88);
+}
+.stage .device:nth-child(3) {
+  z-index: 2;
+}
+.stage .device:nth-child(4) {
+  margin-left: -12vw;
+  transform: translateY(26px) rotate(6deg) scale(0.88);
+}
+
+.movie {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 78vh;
+  margin-top: 1.4rem;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+/* 機能。狭い画面では横に送り、広い画面では並べる。 */
+
+.features {
+  display: flex;
+  gap: 14px;
+  margin: 1.4rem calc(-1 * var(--margin)) 0;
+  padding: 0 var(--margin) 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margin);
+  scrollbar-width: none;
+}
+
+.features::-webkit-scrollbar {
+  display: none;
+}
+
+.feature {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(82vw, 330px);
+  padding: 22px 20px 0;
+  border-radius: 24px;
+  background: var(--card);
+  scroll-snap-align: start;
+  overflow: hidden;
+}
+
+.features[data-count='1'] .feature {
+  width: 100%;
+}
+.feature p {
+  color: var(--quiet);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* 画面は下を切って、上の大事な所を大きく見せる。 */
+.feature .device {
+  width: min(100%, 262px);
+  margin: auto auto -46px;
+  translate: 0 22px;
+}
+
+.wide {
+  margin-top: 1.6rem;
+  padding: 24px 0 24px;
+  border-radius: 24px;
+  background: var(--card);
+  overflow: hidden;
+}
+.wide .head {
+  padding: 0 20px;
+}
+.wide p {
+  color: var(--quiet);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.wide .hint {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.themes {
+  display: flex;
+  gap: 14px;
+  margin: 1.2rem 0 0;
+  padding: 4px 20px 6px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.themes::-webkit-scrollbar {
+  display: none;
+}
+.themes li {
+  flex: none;
+  width: 128px;
+}
+.themes button {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.themes img {
+  width: 100%;
+  height: 186px;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: top;
+}
+.themes span {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+  white-space: nowrap;
+}
+.themes button[aria-pressed='true'] img {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.themes button[aria-pressed='true'] span {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 14px;
+  margin-top: 1.4rem;
+  padding: 0 20px;
+}
+.icons img {
+  width: 100%;
+  height: auto;
+}
+
+/* 下のバー。アプリの読み進みの部品と同じ形。 */
+
+.reading-bar {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(calc(100% - 2 * var(--margin)), 30rem);
+  padding: 7px 7px 7px 14px;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--card) 84%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px var(--divider),
+    0 8px 28px rgb(0 0 0 / 0.16);
+  translate: -50% 0;
+  transition:
+    translate 0.3s,
+    opacity 0.3s;
+}
+
+.reading-bar[data-away] {
+  translate: -50% 140%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 0.3s,
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.reading-bar svg {
+  flex: none;
+  width: 34px;
+  fill: none;
+  stroke: var(--divider);
+  stroke-width: 3.4;
+}
+.reading-bar .ring {
+  stroke: var(--accent);
+  stroke-dasharray: var(--read, 0) 100;
+  rotate: -90deg;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.reading-bar path {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.reading-bar[data-done] path {
+  opacity: 1;
+}
+.reading-bar p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.reading-bar p > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reading-bar b {
+  font-size: 0.95rem;
+}
+.reading-bar p span {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+.reading-bar .button {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+@media (min-width: 700px) {
+  .stage .device {
+    width: 270px;
+  }
+  .stage .device:nth-child(2) {
+    margin-right: -34px;
+  }
+  .stage .device:nth-child(4) {
+    margin-left: -34px;
+  }
+  .movie {
+    aspect-ratio: 16 / 9;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .feature {
+    width: auto;
+  }
+  /* 1 列に 1 つだけ残る札は、文と端末を横に並べて幅を使い切る。 */
+  .feature:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 262px;
+    column-gap: 40px;
+    padding: 34px 40px 0;
+  }
+  .feature:last-child:nth-child(odd) :is(h3, p) {
+    grid-column: 1;
+  }
+  .feature:last-child:nth-child(odd) .device {
+    grid-column: 2;
+    grid-row: 1 / 9;
+  }
+  .feature:last-child:nth-child(odd) h3 {
+    align-self: end;
+    margin-top: 5rem;
+  }
+  .icons {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .wide {
+    padding: 32px 0;
+  }
+  .wide .head,
+  .icons {
+    padding-inline: 32px;
+  }
+  .themes {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .features[data-count='3'] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .features[data-count='3'] .feature:last-child {
+    grid-column: auto;
+    display: flex;
+    padding: 22px 20px 0;
+  }
+  .features[data-count='3'] .feature:last-child h3 {
+    align-self: auto;
+    margin-top: 0;
+  }
+  .features[data-count='4'] {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .features[data-count='4'] .feature {
+    padding-inline: 18px;
+  }
+  .icons {
+    grid-template-columns: repeat(15, 1fr);
+  }
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    overflow: visible;
+    row-gap: 22px;
+  }
+  .themes li {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
 </head>
-
 <body>
-    <div id="root"></div>
-</body>
+<header class="bar">
+  <a class="brand" href="#top">
+    <img src="media/icon-standard.webp" alt="" width="30" height="30">QiitaReader
+  </a>
+  <button type="button" class="toggle" aria-pressed="false" aria-label="Markdown で読む" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+  </button>
+</header>
+<main id="top">
+<article class="reading">
+  <div class="intro">
+    <h1><span>Qiita を読む時間が</span><span>もっと楽しくなる</span></h1>
+    <p><span class="u">トレンドを</span><span class="u">順位で</span><span class="u">見られます。</span><br><span class="u">気になった</span><span class="u">記事は</span><span class="u">電波の無い所でも</span><span class="u">読めます。</span></p>
+    <p class="get">
+      <a class="button" href="https://apps.apple.com/jp/app/id6470926641">App Store で入手</a><small>無料・広告なし・iOS 26 以降の iPhone</small>
+    </p>
+    <ul class="tags"><li style="--tag:#3a7a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none"
+    d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Zm4.5-2.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z"/></svg>Qiita</li><li style="--tag:#0a7cc4"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none"
+    d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Zm4.5-2.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z"/></svg>iPhone</li><li style="--tag:#d8542b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none"
+    d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Zm4.5-2.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z"/></svg>リーダー</li></ul>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="grass"></div>
+    <div class="device"><video data-src="media/markdown.mp4" poster="media/markdown.webp" width="520" height="1131" aria-label=""
+        muted loop playsinline preload="none"></video></div><div class="device"><video data-src="media/trend.mp4" poster="media/trend.webp" width="520" height="1131" aria-label=""
+        muted loop playsinline preload="none"></video></div><div class="device"><img src="media/theme-neon.webp" alt="" width="520" height="1131" loading="lazy"></div>
+  </div>
+  <h2 id="movie">3.0 の新機能を 2 分で</h2>
+  <p><span class="u">新しく</span><span class="u">できる</span><span class="u">ことを</span><span class="u">章ごとに</span><span class="u">紹介します。</span></p>
+  <video class="movie" controls playsinline preload="none"
+    poster="media/movie.webp" data-tall-poster="media/movie-tall.webp">
+    <source src="media/movie-tall.mp4" type="video/mp4" media="(max-width: 699px)">
+    <source src="media/movie.mp4" type="video/mp4">
+  </video>
+  <h2 id="read">読む</h2>
+  <div class="features" data-count="4"><section class="feature"><h3><span class="u">ボタン 1 つで&nbsp;</span><span class="u">Markdown に</span></h3><p><span class="u">書いた</span><span class="u">人が</span><span class="u">入力した&nbsp;</span><span class="u">Markdown を</span><span class="u">エディタのような</span><span class="u">画面で</span><span class="u">読めます。</span><br><span class="u">読んでいた</span><span class="u">段落のまま</span><span class="u">切り替わります。</span></p><div class="device"><video data-src="media/markdown.mp4" poster="media/markdown.webp" width="520" height="1131" aria-label="ボタン 1 つで Markdown にの画面"
+        muted loop playsinline preload="none"></video></div></section><section class="feature"><h3><span class="u">図は</span><span class="u">広げて</span><span class="u">細かい</span><span class="u">所まで</span></h3><p><span class="u">図を</span><span class="u">押すと</span><span class="u">その場に</span><span class="u">浮かび上がります。</span><br><span class="u">2 本の</span><span class="u">指で</span><span class="u">拡大できます。</span></p><div class="device"><video data-src="media/picture.mp4" poster="media/picture.webp" width="520" height="1131" aria-label="図は広げて細かい所までの画面"
+        muted loop playsinline preload="none"></video></div></section><section class="feature"><h3><span class="u">3 行で</span><span class="u">まとめる</span></h3><p><span class="u">端末の</span><span class="u">中の&nbsp;</span><span class="u">AI が</span><span class="u">記事の</span><span class="u">要点を</span><span class="u">まとめます。</span><br><span class="u">本文は</span><span class="u">外に</span><span class="u">送りません。</span><br><span class="u">Apple Intelligence に</span><span class="u">対応した&nbsp;</span><span class="u">iPhone で</span><span class="u">使えます。</span></p><div class="device"><video data-src="media/summary.mp4" poster="media/summary.webp" width="520" height="1131" aria-label="3 行でまとめるの画面"
+        muted loop playsinline preload="none"></video></div></section><section class="feature"><h3><span class="u">文字と</span><span class="u">コードを</span><span class="u">好みの</span><span class="u">見た目に</span></h3><p><span class="u">文字の</span><span class="u">大きさは</span><span class="u">読みながら</span><span class="u">変えられます。</span><br><span class="u">コードの</span><span class="u">配色は</span><span class="u">「深夜のデプロイ」など&nbsp;</span><span class="u">6 種類から</span><span class="u">選べます。</span></p><div class="device"><video data-src="media/textStyle.mp4" poster="media/textStyle.webp" width="520" height="1131" aria-label="文字とコードを好みの見た目にの画面"
+        muted loop playsinline preload="none"></video></div></section></div>
+  <h2 id="discover">見つける</h2>
+  <div class="features" data-count="3"><section class="feature"><h3><span class="u">忙しい</span><span class="u">日は</span><span class="u">トレンドを</span><span class="u">一気読み</span></h3><p><span class="u">トレンドの</span><span class="u">記事を&nbsp;</span><span class="u">1 本ずつ&nbsp;</span><span class="u">3 行の</span><span class="u">まとめで</span><span class="u">読めます。</span><br><span class="u">上に</span><span class="u">払うと</span><span class="u">次の</span><span class="u">記事に</span><span class="u">進みます。</span><br><span class="u">Apple Intelligence が</span><span class="u">無い&nbsp;</span><span class="u">iPhone では</span><span class="u">書き出しを</span><span class="u">読めます。</span></p><div class="device"><video data-src="media/digest.mp4" poster="media/digest.webp" width="520" height="1131" aria-label="忙しい日はトレンドを一気読みの画面"
+        muted loop playsinline preload="none"></video></div></section><section class="feature"><h3><span class="u">運命の</span><span class="u">記事に</span><span class="u">出会う</span></h3><p><span class="u">よく</span><span class="u">読まれた</span><span class="u">昔の</span><span class="u">記事を&nbsp;</span><span class="u">1 本ずつ</span><span class="u">引けます。</span><br><span class="u">右に</span><span class="u">払うと</span><span class="u">「あとで読む」に</span><span class="u">入ります。</span></p><div class="device"><video data-src="media/discovery.mp4" poster="media/discovery.webp" width="520" height="1131" aria-label="運命の記事に出会うの画面"
+        muted loop playsinline preload="none"></video></div></section><section class="feature"><h3><span class="u">条件で</span><span class="u">絞り込む</span></h3><p><span class="u">ストックの</span><span class="u">数・時期・ほかの</span><span class="u">タグで</span><span class="u">絞り込めます。</span><br><span class="u">LGTM の</span><span class="u">多い順にも</span><span class="u">並べられます。</span></p><div class="device"><video data-src="media/filter.mp4" poster="media/filter.webp" width="520" height="1131" aria-label="条件で絞り込むの画面"
+        muted loop playsinline preload="none"></video></div></section></div>
+  <h2 id="dress">着せ替える</h2><section class="wide"><div class="head"><h3><span class="u">テーマは&nbsp;</span><span class="u">18 種類</span></h3><p><span class="u">星空には</span><span class="u">今の</span><span class="u">時刻の</span><span class="u">本当の</span><span class="u">星が</span><span class="u">並びます。</span><br><span class="u">9 種類は</span><span class="u">季節の</span><span class="u">間だけ</span><span class="u">選べます。</span></p><p class="hint" hidden><span class="u">押すと</span><span class="u">この</span><span class="u">ページの</span><span class="u">色も</span><span class="u">変わります。</span></p></div><ul class="themes"><li><button type="button" data-theme="standard" aria-pressed="true">
+            <img src="media/theme-standard.webp" alt="" width="300" height="652" loading="lazy">
+            <span>標準</span></button></li><li><button type="button" data-theme="paperback" aria-pressed="false">
+            <img src="media/theme-paperback.webp" alt="" width="300" height="652" loading="lazy">
+            <span>文庫本</span></button></li><li><button type="button" data-theme="blueprint" aria-pressed="false">
+            <img src="media/theme-blueprint.webp" alt="" width="300" height="652" loading="lazy">
+            <span>設計図</span></button></li><li><button type="button" data-theme="terminal" aria-pressed="false">
+            <img src="media/theme-terminal.webp" alt="" width="300" height="652" loading="lazy">
+            <span>ターミナル</span></button></li><li><button type="button" data-theme="blackboard" aria-pressed="false">
+            <img src="media/theme-blackboard.webp" alt="" width="300" height="652" loading="lazy">
+            <span>黒板</span></button></li><li><button type="button" data-theme="neon" aria-pressed="false">
+            <img src="media/theme-neon.webp" alt="" width="300" height="652" loading="lazy">
+            <span>ネオン</span></button></li><li><button type="button" data-theme="handheld" aria-pressed="false">
+            <img src="media/theme-handheld.webp" alt="" width="300" height="652" loading="lazy">
+            <span>ゲーム機</span></button></li><li><button type="button" data-theme="sky" aria-pressed="false">
+            <img src="media/theme-sky.webp" alt="" width="300" height="652" loading="lazy">
+            <span>空模様</span></button></li><li><button type="button" data-theme="bluescreen" aria-pressed="false">
+            <img src="media/theme-bluescreen.webp" alt="" width="300" height="652" loading="lazy">
+            <span>ブルースクリーン</span></button></li><li><button type="button" data-theme="new-year" aria-pressed="false">
+            <img src="media/theme-new-year.webp" alt="" width="300" height="652" loading="lazy">
+            <span>お正月</span></button></li><li><button type="button" data-theme="snow" aria-pressed="false">
+            <img src="media/theme-snow.webp" alt="" width="300" height="652" loading="lazy">
+            <span>雪あかり</span></button></li><li><button type="button" data-theme="sakura" aria-pressed="false">
+            <img src="media/theme-sakura.webp" alt="" width="300" height="652" loading="lazy">
+            <span>桜</span></button></li><li><button type="button" data-theme="hydrangea" aria-pressed="false">
+            <img src="media/theme-hydrangea.webp" alt="" width="300" height="652" loading="lazy">
+            <span>紫陽花</span></button></li><li><button type="button" data-theme="fireworks" aria-pressed="false">
+            <img src="media/theme-fireworks.webp" alt="" width="300" height="652" loading="lazy">
+            <span>花火</span></button></li><li><button type="button" data-theme="moon" aria-pressed="false">
+            <img src="media/theme-moon.webp" alt="" width="300" height="652" loading="lazy">
+            <span>お月見</span></button></li><li><button type="button" data-theme="halloween" aria-pressed="false">
+            <img src="media/theme-halloween.webp" alt="" width="300" height="652" loading="lazy">
+            <span>ハロウィン</span></button></li><li><button type="button" data-theme="autumn" aria-pressed="false">
+            <img src="media/theme-autumn.webp" alt="" width="300" height="652" loading="lazy">
+            <span>紅葉</span></button></li><li><button type="button" data-theme="christmas" aria-pressed="false">
+            <img src="media/theme-christmas.webp" alt="" width="300" height="652" loading="lazy">
+            <span>クリスマス</span></button></li></ul></section><section class="wide"><div class="head"><h3><span class="u">アイコンは&nbsp;</span><span class="u">30 種類</span></h3><p><span class="u">9 種類は</span><span class="u">季節の</span><span class="u">間だけ</span><span class="u">選べます。</span></p></div><div class="icons"><img src="media/icon-standard.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-autumn.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-balloon.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-blueprint.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-cat.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-christmas.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-circuit.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-classic.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-enso.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-fireworks.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-galaxy.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-glitch.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-glitter.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-gold.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-grass.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-halloween.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-holo.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-hydrangea.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-moon.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-neon.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-new-year.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-phosphor.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-pixel.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-pop.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-sakura.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-snow.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-stained.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-sticker.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-stitch.webp" alt="" width="160" height="160" loading="lazy"><img src="media/icon-watercolor.webp" alt="" width="160" height="160" loading="lazy"></div></section>
+  <div class="features" data-count="1"><section class="feature"><h3><span class="u">プロフィールを</span><span class="u">飾る</span></h3><p><span class="u">Qiita の</span><span class="u">自己紹介に</span><span class="u">短い</span><span class="u">コードを</span><span class="u">書くと</span><span class="u">背景や</span><span class="u">配色が</span><span class="u">変わります。</span><br><span class="u">QiitaReader で</span><span class="u">見に</span><span class="u">来た</span><span class="u">人にも</span><span class="u">同じ</span><span class="u">見た目で</span><span class="u">表示されます。</span></p><div class="device"><video data-src="media/profile.mp4" poster="media/profile.webp" width="520" height="1131" aria-label="プロフィールを飾るの画面"
+        muted loop playsinline preload="none"></video></div></section></div>
+  <h2 id="keep">続ける</h2>
+  <div class="features" data-count="3"><section class="feature"><h3><span class="u">朝と</span><span class="u">夕方に</span><span class="u">通知</span></h3><p><span class="u">トレンドが</span><span class="u">入れ替わった</span><span class="u">あとに</span><span class="u">新しい</span><span class="u">記事を</span><span class="u">知らせます。</span></p><div class="device"><img src="media/notice.webp" alt="朝と夕方に通知の画面" width="520" height="1131" loading="lazy"></div></section><section class="feature"><h3><span class="u">電波が</span><span class="u">無くても</span><span class="u">読める</span></h3><p><span class="u">保存した</span><span class="u">記事は</span><span class="u">端末に</span><span class="u">残ります。</span></p><div class="device"><img src="media/offline.webp" alt="電波が無くても読めるの画面" width="520" height="1131" loading="lazy"></div></section><section class="feature"><h3><span class="u">読んだ</span><span class="u">日に</span><span class="u">草が</span><span class="u">生える</span></h3><p><span class="u">読んだ</span><span class="u">分だけ草が</span><span class="u">生えて&nbsp;</span><span class="u">20 種類の</span><span class="u">実績も</span><span class="u">増えます。</span></p><div class="device"><img src="media/history.webp" alt="読んだ日に草が生えるの画面" width="520" height="1131" loading="lazy"></div></section></div>
+  <h2 id="support">よくある質問</h2>
+  <div class="questions"><details><summary><span><span class="u">これまでの</span><span class="u">記事は</span><span class="u">残りますか</span></span></summary><p><span class="u">「あとで読む」・履歴・オフラインの</span><span class="u">記事・Qiita との</span><span class="u">連携は</span><span class="u">そのまま</span><span class="u">引き継ぎます。</span></p></details><details><summary><span><span class="u">記事が</span><span class="u">表示されません</span></span></summary><p><span class="u">一覧を</span><span class="u">下に</span><span class="u">引いて</span><span class="u">読み込み直してください。</span><br><span class="u">API の</span><span class="u">レート制限に</span><span class="u">達した</span><span class="u">ときは&nbsp;</span><span class="u">Qiita と</span><span class="u">連携してください。</span><br><span class="u">上限が&nbsp;</span><span class="u">1 時間に&nbsp;</span><span class="u">1,000 回へ</span><span class="u">増えます。</span></p></details><details><summary><span><span class="u">通知が</span><span class="u">届きません</span></span></summary><p><span class="u">アプリの</span><span class="u">設定の</span><span class="u">「通知」と&nbsp;</span><span class="u">iPhone の</span><span class="u">設定の</span><span class="u">「通知を</span><span class="u">許可」の</span><span class="u">両方を</span><span class="u">入れてください。</span><br><span class="u">2 日開かないと</span><span class="u">通知は</span><span class="u">止まります。</span></p></details><details><summary><span><span class="u">記事や</span><span class="u">コメントを</span><span class="u">報告したい</span></span></summary><p><span class="u">記事や</span><span class="u">コメントの</span><span class="u">「…」から&nbsp;</span><span class="u">Qiita の</span><span class="u">運営に</span><span class="u">報告できます。</span><br><span class="u">書いた</span><span class="u">人を</span><span class="u">ミュートすると</span><span class="u">その</span><span class="u">人の</span><span class="u">記事と</span><span class="u">コメントが</span><span class="u">一覧に</span><span class="u">出なくなります。</span><br><span class="u">ライブラリに</span><span class="u">入れた</span><span class="u">記事は</span><span class="u">残ります。</span></p></details><details><summary><span><span class="u">データを</span><span class="u">消したい</span></span></summary><p><span class="u">アプリの</span><span class="u">設定の</span><span class="u">「データの</span><span class="u">消去」で</span><span class="u">種類ごとに</span><span class="u">消せます。</span></p></details></div>
+  <h2 id="contact">お問い合わせ</h2>
+  <p><span class="u">不具合や</span><span class="u">ご要望は</span><span class="u">下の</span><span class="u">メールアドレスまで</span><span class="u">お送りください。</span></p>
+  <p><a href="mailto:efabvx@gmail.com">efabvx@gmail.com</a></p>
+  <footer>
+    <p><span class="u">QiitaReader は</span><span class="u">個人が</span><span class="u">作っている</span><span class="u">非公式の</span><span class="u">アプリです。</span><br><span class="u">Qiita 株式会社が</span><span class="u">提供する</span><span class="u">物ではありません。</span><br><span class="u">画面には</span><span class="u">見本の</span><span class="u">記事を</span><span class="u">使っています。</span></p>
+    <p><a href="/qiita-reader/policy/">プライバシーポリシー</a></p>
+  </footer>
+</article>
+<div class="source" aria-label="Markdown の表示" hidden>
+  <p class="tab"><span><b>M↓</b>README.md</span></p>
+  <div class="lines"><div><i>#</i> <b>Qiita を読む時間がもっと楽しくなる</b></div><div></div><div>トレンドを順位で見られます。</div><div>気になった記事は電波の無い所でも読めます。</div><div></div><div><i>[</i><u>App Store で入手</u><i>](</i><s>https://apps.apple.com/jp/app/id6470926641</s><i>)</i>（無料・広告なし・iOS 26 以降の iPhone）</div><div></div><div><i>##</i> <b>3.0 の新機能を 2 分で</b></div><div></div><div>新しくできることを章ごとに紹介します。</div><div></div><div><i>![</i><u>新機能の紹介</u><i>](</i><s>media/movie.mp4</s><i>)</i></div><div></div><div><i>##</i> <b>読む</b></div><div></div><div><i>###</i> <b>ボタン 1 つで Markdown に</b></div><div></div><div>書いた人が入力した Markdown をエディタのような画面で読めます。</div><div>読んでいた段落のまま切り替わります。</div><div></div><div><i>![</i><u>ボタン 1 つで Markdown にの画面</u><i>](</i><s>media/markdown.mp4</s><i>)</i></div><div></div><div><i>###</i> <b>図は広げて細かい所まで</b></div><div></div><div>図を押すとその場に浮かび上がります。</div><div>2 本の指で拡大できます。</div><div></div><div><i>![</i><u>図は広げて細かい所までの画面</u><i>](</i><s>media/picture.mp4</s><i>)</i></div><div></div><div><i>###</i> <b>3 行でまとめる</b></div><div></div><div>端末の中の AI が記事の要点をまとめます。</div><div>本文は外に送りません。</div><div>Apple Intelligence に対応した iPhone で使えます。</div><div></div><div><i>![</i><u>3 行でまとめるの画面</u><i>](</i><s>media/summary.mp4</s><i>)</i></div><div></div><div><i>###</i> <b>文字とコードを好みの見た目に</b></div><div></div><div>文字の大きさは読みながら変えられます。</div><div>コードの配色は「深夜のデプロイ」など 6 種類から選べます。</div><div></div><div><i>![</i><u>文字とコードを好みの見た目にの画面</u><i>](</i><s>media/textStyle.mp4</s><i>)</i></div><div></div><div><i>##</i> <b>見つける</b></div><div></div><div><i>###</i> <b>忙しい日はトレンドを一気読み</b></div><div></div><div>トレンドの記事を 1 本ずつ 3 行のまとめで読めます。</div><div>上に払うと次の記事に進みます。</div><div>Apple Intelligence が無い iPhone では書き出しを読めます。</div><div></div><div><i>![</i><u>忙しい日はトレンドを一気読みの画面</u><i>](</i><s>media/digest.mp4</s><i>)</i></div><div></div><div><i>###</i> <b>運命の記事に出会う</b></div><div></div><div>よく読まれた昔の記事を 1 本ずつ引けます。</div><div>右に払うと「あとで読む」に入ります。</div><div></div><div><i>![</i><u>運命の記事に出会うの画面</u><i>](</i><s>media/discovery.mp4</s><i>)</i></div><div></div><div><i>###</i> <b>条件で絞り込む</b></div><div></div><div>ストックの数・時期・ほかのタグで絞り込めます。</div><div>LGTM の多い順にも並べられます。</div><div></div><div><i>![</i><u>条件で絞り込むの画面</u><i>](</i><s>media/filter.mp4</s><i>)</i></div><div></div><div><i>##</i> <b>着せ替える</b></div><div></div><div><i>###</i> <b>テーマは 18 種類</b></div><div></div><div>星空には今の時刻の本当の星が並びます。</div><div>9 種類は季節の間だけ選べます。</div><div></div><div><i>-</i> 標準</div><div><i>-</i> 文庫本</div><div><i>-</i> 設計図</div><div><i>-</i> ターミナル</div><div><i>-</i> 黒板</div><div><i>-</i> ネオン</div><div><i>-</i> ゲーム機</div><div><i>-</i> 空模様</div><div><i>-</i> ブルースクリーン</div><div><i>-</i> お正月</div><div><i>-</i> 雪あかり</div><div><i>-</i> 桜</div><div><i>-</i> 紫陽花</div><div><i>-</i> 花火</div><div><i>-</i> お月見</div><div><i>-</i> ハロウィン</div><div><i>-</i> 紅葉</div><div><i>-</i> クリスマス</div><div></div><div><i>###</i> <b>アイコンは 30 種類</b></div><div></div><div>9 種類は季節の間だけ選べます。</div><div></div><div><i>###</i> <b>プロフィールを飾る</b></div><div></div><div>Qiita の自己紹介に短いコードを書くと背景や配色が変わります。</div><div>QiitaReader で見に来た人にも同じ見た目で表示されます。</div><div></div><div><i>![</i><u>プロフィールを飾るの画面</u><i>](</i><s>media/profile.mp4</s><i>)</i></div><div></div><div><i>##</i> <b>続ける</b></div><div></div><div><i>###</i> <b>朝と夕方に通知</b></div><div></div><div>トレンドが入れ替わったあとに新しい記事を知らせます。</div><div></div><div><i>![</i><u>朝と夕方に通知の画面</u><i>](</i><s>media/notice.webp</s><i>)</i></div><div></div><div><i>###</i> <b>電波が無くても読める</b></div><div></div><div>保存した記事は端末に残ります。</div><div></div><div><i>![</i><u>電波が無くても読めるの画面</u><i>](</i><s>media/offline.webp</s><i>)</i></div><div></div><div><i>###</i> <b>読んだ日に草が生える</b></div><div></div><div>読んだ分だけ草が生えて 20 種類の実績も増えます。</div><div></div><div><i>![</i><u>読んだ日に草が生えるの画面</u><i>](</i><s>media/history.webp</s><i>)</i></div><div></div><div><i>##</i> <b>よくある質問</b></div><div></div><div><i>###</i> <b>これまでの記事は残りますか</b></div><div></div><div>「あとで読む」・履歴・オフラインの記事・Qiita との連携はそのまま引き継ぎます。</div><div></div><div><i>###</i> <b>記事が表示されません</b></div><div></div><div>一覧を下に引いて読み込み直してください。</div><div>API のレート制限に達したときは Qiita と連携してください。</div><div>上限が 1 時間に 1,000 回へ増えます。</div><div></div><div><i>###</i> <b>通知が届きません</b></div><div></div><div>アプリの設定の「通知」と iPhone の設定の「通知を許可」の両方を入れてください。</div><div>2 日開かないと通知は止まります。</div><div></div><div><i>###</i> <b>記事やコメントを報告したい</b></div><div></div><div>記事やコメントの「…」から Qiita の運営に報告できます。</div><div>書いた人をミュートするとその人の記事とコメントが一覧に出なくなります。</div><div>ライブラリに入れた記事は残ります。</div><div></div><div><i>###</i> <b>データを消したい</b></div><div></div><div>アプリの設定の「データの消去」で種類ごとに消せます。</div><div></div><div><i>##</i> <b>お問い合わせ</b></div><div></div><div>不具合やご要望は下のメールアドレスまでお送りください。</div><div></div><div><i>[</i><u>efabvx@gmail.com</u><i>](</i><s>mailto:efabvx@gmail.com</s><i>)</i></div><div></div><div><i>---</i></div><div></div><div>QiitaReader は個人が作っている非公式のアプリです。</div><div>Qiita 株式会社が提供する物ではありません。</div><div>画面には見本の記事を使っています。</div><div></div><div><i>[</i><u>プライバシーポリシー</u><i>](</i><s>/qiita-reader/policy/</s><i>)</i></div></div>
+</div>
+</main>
+<div class="reading-bar" hidden>
+  <svg viewBox="0 0 36 36" aria-hidden="true">
+    <circle cx="18" cy="18" r="14"/><circle class="ring" cx="18" cy="18" r="14" pathLength="100"/>
+    <path d="m12 18.5 4.2 4.2L24.5 14"/>
+  </svg>
+  <p><b>QiitaReader</b><span></span></p>
+  <a class="button" href="https://apps.apple.com/jp/app/id6470926641">入手</a>
+</div>
+<script>window.PALETTES={"standard":[["#ffffff","#f2f2f7","#000000","#3a7a00"],["#000000","#1c1c1e","#ffffff","#9ce300"]],"paperback":[["#faf5ea","#f0e8d7","#2b2620","#a63a22"],["#1c1916","#2b2620","#eadfcb","#f0906a"]],"blueprint":[["#eff5fb","#dee9f5","#12304f","#1b5fb0"],["#0e2a47","#18395d","#e6f1ff","#7fd0ff"]],"terminal":[["#f8fbf4","#e6f0dc","#1e2a1b","#2c6e1f"],["#060b07","#101b12","#b4f2ba","#4cff7a"]],"blackboard":[["#fcfdfd","#edf1f5","#23272e","#1f5fd0"],["#1d382c","#284a3b","#f3f5ec","#ffe27a"]],"neon":[["#f8f6fc","#ede7f7","#1a1430","#d0116c"],["#0a0814","#1d1733","#f6f2ff","#ff6fbd"]],"handheld":[["#cad5a9","#b9c695","#1c2a14","#2f5a1e"],["#10190e","#1d2a18","#cad5a9","#a9c45a"]],"sky":[["#f6fbff","#e3f0fb","#15293d","#0b66b8"],["#0a1622","#162838","#e9f4fd","#7cc4ff"]],"bluescreen":[["#f3f7ff","#e1eaff","#0c2f86","#0b57e0"],["#0a3aa6","#1d4dbc","#ffffff","#fff08a"]],"new-year":[["#fffbf5","#f8eddf","#2a1a14","#c0222b"],["#1d0d0f","#2f181a","#fbefe0","#f5c451"]],"snow":[["#f5f9fd","#e4edf6","#1b2a3a","#1e6aa8"],["#0b141f","#182535","#e8f1fa","#8fd0ff"]],"sakura":[["#fff8fa","#fbe8ee","#3a2029","#b8325f"],["#1a1018","#2c1b28","#fbeaf1","#ff9dbd"]],"hydrangea":[["#f6f8fc","#e6eaf5","#232840","#5a4fbf"],["#0f1322","#1d2234","#e9ecf8","#a9a8ff"]],"fireworks":[["#f5f8fe","#e4eaf7","#14203b","#c22f5a"],["#070b1a","#141a2f","#f1f4ff","#ffb84d"]],"moon":[["#fbf8f0","#f0eada","#2c2a3a","#8a5a0a"],["#0f1224","#1b2039","#f3efdf","#f5d06b"]],"halloween":[["#fff9f1","#fbead5","#2b1b33","#b4480a"],["#150d1c","#261932","#f8ecff","#ff9a3d"]],"autumn":[["#fffaf3","#f8eada","#33211a","#b03a14"],["#1b120d","#2d1f17","#faebdd","#ff9b54"]],"christmas":[["#fbfaf5","#ecefe4","#1c2a22","#b3202c"],["#0a1a13","#162a1f","#f5f2e6","#f4c95d"]]};// 紹介ページの動き。スクリプトが動かなくても、文章と画面の写真は読める。
+const root = document.documentElement;
+const all = (selector) => [...document.querySelectorAll(selector)];
+const one = (selector) => document.querySelector(selector);
+const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
 
+// MARK: Markdown への切り替え
+
+const toggle = one('.toggle'),
+  source = one('.source'),
+  barHeight = 72;
+/// 見出しは、どちらの表示にも同じ順で並んでいる。
+const heads = { reading: all('.reading :is(h1, h2, h3, summary)'), source: all('.lines div:has(> b)') };
+const viewNow = () => root.dataset.view ?? 'reading';
+const boxes = () => heads[viewNow()].map((head) => head.getBoundingClientRect());
+/// 前に切り替えたときの、切り替える前と後の位置。
+let last;
+
+/// 切り替えても同じ高さに置く見出し。見えている物のうち一番上を選ぶ。無ければ、その上の見出しにする。
+function anchor() {
+  const all = boxes(),
+    // 横に送る並びでは、送って見えなくなった札を選ばない。
+    visible = all.findIndex(
+      ({ top, left }) => top > barHeight - 8 && top < innerHeight * 0.6 && left >= 0 && left < innerWidth * 0.6,
+    );
+  const index =
+    visible >= 0
+      ? visible
+      : Math.max(
+          0,
+          all.findLastIndex(({ top }) => top < barHeight),
+        );
+  return { index, top: all[index].top };
+}
+
+/// 横に送る並びの中にあって見えていなければ、その札まで送る。
+function bringSideways(head) {
+  const row = head.closest('.features'),
+    { left } = head.getBoundingClientRect();
+  if (!row || (left >= 0 && left < innerWidth * 0.6)) return;
+  const card = head.closest('.feature').getBoundingClientRect();
+  row.scrollBy({ left: card.left - parseFloat(getComputedStyle(row).paddingLeft), behavior: 'instant' });
+}
+
+function show(view) {
+  const from = scrollY,
+    { index, top } = anchor();
+  if (view === 'source') root.dataset.view = view;
+  else delete root.dataset.view;
+  source.hidden = view !== 'source';
+  toggle.setAttribute('aria-pressed', view === 'source');
+  toggle.setAttribute('aria-label', view === 'source' ? '元の表示に戻す' : 'Markdown で読む');
+  bringSideways(heads[view][index]);
+  // 見出しが画面の外にあっても、切り替えたあとは見える所に出す。
+  const target = Math.max(top, barHeight),
+    isUntouched = last && Math.abs(last.after - from) < 2;
+  let destination = scrollY + heads[view][index].getBoundingClientRect().top - target;
+  if (index === 0 && top > 0) destination = 0;
+  scrollTo({ top: isUntouched ? last.before : destination, behavior: 'instant' });
+  last = { before: from, after: scrollY };
+}
+
+toggle.hidden = false;
+toggle.addEventListener('click', () => {
+  const next = viewNow() === 'reading' ? 'source' : 'reading';
+  if (document.startViewTransition && !prefersStill.matches) document.startViewTransition(() => show(next));
+  else show(next);
+});
+
+// MARK: テーマ
+
+const names = ['background', 'card', 'ink', 'accent', 'fill'];
+/// 白い文字をのせられる濃さまで、差し色を暗くする。
+function fillFor(hex) {
+  const channels = hex.match(/\w\w/g).map((part) => parseInt(part, 16) / 255);
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const contrast = (rgb) =>
+    1.05 / (0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]) + 0.05);
+  let rgb = channels;
+  while (contrast(rgb) < 4.6) rgb = rgb.map((v) => v * 0.96);
+  return `rgb(${rgb.map((v) => Math.round(v * 255)).join(' ')})`;
+}
+for (const hint of all('.hint')) hint.hidden = false;
+for (const button of all('[data-theme]')) {
+  button.addEventListener('click', () => {
+    const [light, dark] = window.PALETTES[button.dataset.theme].map((colors) => [...colors, fillFor(colors[3])]);
+    names.forEach((name, index) =>
+      root.style.setProperty(`--${name}`, `light-dark(${light[index]}, ${dark[index]})`),
+    );
+    if (button.dataset.theme === 'standard') names.forEach((name) => root.style.removeProperty(`--${name}`));
+    for (const other of all('[data-theme]')) other.setAttribute('aria-pressed', other === button);
+    all('meta[name="theme-color"]').forEach((meta, index) => {
+      meta.content = [light, dark][index][0];
+    });
+  });
+}
+
+// MARK: 横に送る並び。中に押せる物が無くても、キーボードで送れるようにする。
+
+const rows = all('.features, .icons');
+const updateRows = () => {
+  for (const row of rows) {
+    if (row.scrollWidth > row.clientWidth + 1) row.tabIndex = 0;
+    else row.removeAttribute('tabindex');
+  }
+};
+updateRows();
+window.addEventListener('resize', updateRows);
+// 別の札まで送ったら、切り替えたときに前の位置へ戻さない。
+for (const row of rows) row.addEventListener('scroll', () => (last = undefined), { passive: true });
+
+// MARK: 録画。見えている間だけ動かす。
+
+const watcher = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (isIntersecting && !target.src && !prefersStill.matches) target.src = target.dataset.src;
+      if (intersectionRatio > 0.45 && !prefersStill.matches) target.play().catch(() => {});
+      else target.pause();
+    }
+  },
+  { threshold: [0, 0.45, 0.6] },
+);
+for (const video of all('video[data-src]')) watcher.observe(video);
+prefersStill.addEventListener('change', () => {
+  for (const video of all('video[data-src]')) video.pause();
+});
+
+const movie = one('.movie');
+if (matchMedia('(max-width: 699px)').matches) movie.poster = movie.dataset.tallPoster;
+
+// MARK: 草
+
+{
+  const grass = one('.grass'),
+    rows = Math.ceil(grass.clientHeight / 33),
+    columns = Math.ceil(grass.clientWidth / 33) + 2;
+  const cells = document.createDocumentFragment();
+  for (let index = 0; index < rows * columns; index += 1) {
+    const value = Math.abs(Math.sin((index + 1) * 91.7) * 9301) % 1,
+      cell = document.createElement('i');
+    cell.style.setProperty('--level', value < 0.5 ? 0.05 : (value * 0.32).toFixed(2));
+    cells.append(cell);
+  }
+  grass.append(cells);
+}
+
+// MARK: 下のバー
+
+const bar = one('.reading-bar'),
+  label = bar.querySelector('span'),
+  firstButton = one('.get .button');
+bar.hidden = false;
+let isWaiting = false;
+function update() {
+  isWaiting = false;
+  const read = Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight));
+  bar.style.setProperty('--read', Math.round(read * 100));
+  bar.toggleAttribute('data-done', read > 0.98);
+  const isPast = viewNow() === 'source' ? scrollY > 200 : firstButton.getBoundingClientRect().bottom < barHeight;
+  bar.toggleAttribute('data-away', !isPast);
+  const index = boxes()
+    .map(({ top }) => top)
+    .findLastIndex((top) => top < innerHeight * 0.4);
+  const chapter = heads.reading.slice(0, index + 1).findLast((head) => head.matches('h2'));
+  label.textContent = chapter?.textContent ?? '';
+}
+addEventListener(
+  'scroll',
+  () => {
+    if (isWaiting) return;
+    isWaiting = true;
+    requestAnimationFrame(update);
+  },
+  { passive: true },
+);
+addEventListener('resize', update);
+update();
+</script>
+</body>
 </html>
