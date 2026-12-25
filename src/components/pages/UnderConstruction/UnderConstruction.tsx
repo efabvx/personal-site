@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { AppIcon, AppIconName } from './AppIcon';
 import { HOUR, RAD, nextNight } from './astronomy';
+import { fillScreen, overscanOf } from './fullScreen';
 import { SkyRenderer } from './renderer';
 import './UnderConstruction.css';
 import { SNS } from '@/constants';
@@ -53,12 +54,15 @@ const describe = (minutes: number): string =>
 /** トップページを作り直している間の表示。画面いっぱいに、今夜の宮古島の空と海を描く。 */
 export const UnderConstruction: React.FC = () => {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const page = useRef<HTMLElement>(null);
   const foot = useRef<HTMLElement>(null);
   const slider = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [time, setTime] = useState(() => nextNight(Date.now()));
   const [isMoved, setIsMoved] = useState(false);
   const [isPlain, setIsPlain] = useState(false);
+
+  useEffect(() => fillScreen(page.current!), []);
 
   useEffect(() => {
     const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,15 +96,19 @@ export const UnderConstruction: React.FC = () => {
     let isStale = true;
     const layout = () => {
       isStale = true;
-      const [width, height] = [window.innerWidth, window.innerHeight];
-      const isTall = height > width;
-      const halfHeight = 2 * Math.tan(((isTall ? 76 : 66) * RAD) / 4);
+      // 絵は、見えている範囲（seen）より上下に overscan ずつ長い。
+      const [width, seen] = [window.innerWidth, window.innerHeight];
+      const overscan = overscanOf();
+      const height = seen + 2 * overscan;
+      const isTall = seen > width;
+      const halfHeight =
+        (2 * Math.tan(((isTall ? 76 : 66) * RAD) / 4) * height) / seen;
       const land = clamp(
-        (foot.current!.offsetHeight + (isTall ? 28 : 60)) / height,
+        (foot.current!.offsetHeight - overscan + (isTall ? 28 : 60)) / seen,
         isTall ? 0.3 : 0.25,
         0.5,
       );
-      const horizon = -1 + 2 * land;
+      const horizon = -1 + (2 * (land * seen + overscan)) / height;
       sky.resize(width, height, halfHeight);
       current.pixel = (2 * halfHeight) / height;
       const altitude = 2 * Math.atan((-horizon * halfHeight) / 2);
@@ -233,10 +241,13 @@ export const UnderConstruction: React.FC = () => {
     };
   }, []);
 
-  const place = (event: React.PointerEvent): [number, number] => [
-    (event.clientX / window.innerWidth) * 2 - 1,
-    1 - (event.clientY / window.innerHeight) * 2,
-  ];
+  const place = (event: React.PointerEvent): [number, number] => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return [
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      1 - ((event.clientY - box.top) / box.height) * 2,
+    ];
+  };
 
   /** 空を引いて見回す。 */
   const grip = useRef<{
@@ -365,7 +376,7 @@ export const UnderConstruction: React.FC = () => {
   const shift = ((minutes % 60) + seconds) * MINUTE_WIDTH;
 
   return (
-    <main className={isPlain ? 'uc is-plain' : 'uc'}>
+    <main ref={page} className={isPlain ? 'uc is-plain' : 'uc'}>
       <Helmet>
         <title>ただいまサイト改修中 | efabvx</title>
         <meta name="theme-color" content={LAND_COLOR} />

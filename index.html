@@ -11,8 +11,13 @@
     <link rel="manifest" href="public/favicon/site.webmanifest">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- トップの夜空が出るまで、白い画面を見せない -->
-    <script>if (location.pathname === '/') document.documentElement.style.background = '#020306'</script>
+    <!-- トップだけは、夜空が出るまで白い画面を見せず、横向きのときも画面の端まで使う -->
+    <script>
+        if (location.pathname === '/') {
+            document.documentElement.style.background = '#020306'
+            document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover'
+        }
+    </script>
     <!-- title -->
     <title>⏳</title>
     <!-- description -->

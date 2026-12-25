@@ -5,9 +5,14 @@
   font-display: block;
 }
 .uc {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100vh + 2 * var(--overscan, 0px));
+  height: calc(100dvh + 2 * var(--overscan, 0px));
   overflow: hidden;
+  touch-action: none;
   background: #020306;
   color: #eef2f8;
   font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
@@ -36,8 +41,11 @@
   align-items: flex-end;
   justify-content: space-between;
   box-sizing: border-box;
-  padding: 0 max(48px, env(safe-area-inset-right))
-    max(40px, env(safe-area-inset-bottom)) max(48px, env(safe-area-inset-left));
+  --side: 48px;
+  --bottom: 40px;
+  padding: 0 max(var(--side), env(safe-area-inset-right))
+    calc(var(--overscan, 0px) + max(var(--bottom), env(safe-area-inset-bottom)))
+    max(var(--side), env(safe-area-inset-left));
   background: linear-gradient(transparent, rgb(0 24 44 / 34%) 45%);
   text-shadow: 0 1px 14px rgb(0 18 36 / 55%);
   pointer-events: none;
@@ -188,7 +196,8 @@
   .uc-foot {
     flex-direction: column;
     align-items: stretch;
-    padding: 0 24px max(18px, env(safe-area-inset-bottom));
+    --side: 24px;
+    --bottom: 18px;
   }
   .uc-about h1 {
     font-size: min(calc((100vw - 48px) / 9.4), 60px);
@@ -211,10 +220,12 @@
   }
   .uc-now {
     position: absolute;
+    /* 目盛りは幅いっぱいなので、その上に出さないと押せない。 */
+    z-index: 1;
     top: -6px;
     right: 0;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 16px;
   }
 }
 @media (max-width: 340px) {
@@ -223,11 +234,11 @@
     height: 48px;
   }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px) and (orientation: landscape) {
   .uc-foot {
     flex-direction: row;
     align-items: flex-end;
-    padding-bottom: 16px;
+    --bottom: 16px;
   }
   .uc-about h1 {
     margin-bottom: 12px;
